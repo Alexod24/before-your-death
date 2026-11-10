@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #090a0f;
+    --card-surface: #12141a;
+    --volt: #D2FF00;
+    --volt-glow: rgba(210, 255, 0, 0.25);
+    --purple: #9D4EDD;
+    --purple-glow: rgba(157, 78, 221, 0.25);
+    --coral: #FF5A5F;
+  }
+}
+
+body {
+  background-color: #08090d;
+  color: #f3f4f6;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  selection-background-color: #D2FF00;
+  selection-color: #000000;
+}
+
+::selection {
+  background-color: #D2FF00;
+  color: #000000;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090a0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232733;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #363c4e;
+}
+
+/* Subtle neo-brutalist pattern grid */
+.bg-grid-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.neo-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Stamped / brutalist stickers */
+.stamp-rotate-1 {
+  transform: rotate(-2deg);
+}
+
+.stamp-rotate-2 {
+  transform: rotate(3deg);
+}
