@@ -23,29 +23,29 @@ export function HeroSection({ onStartClick, onExploreClick }: HeroSectionProps) 
         {/* Kicker Pill Sticker */}
         <div className="inline-flex items-center gap-2 rounded-full bg-[#171a23] px-4 py-1.5 border border-white/15 text-xs font-mono tracking-widest text-[#D2FF00] uppercase shadow-lg mb-8 hover:border-[#D2FF00]/50 transition-colors">
           <span className="flex h-2 w-2 rounded-full bg-[#D2FF00] animate-ping" />
-          <span className="font-bold">[ LIFE IS SHORT. MAKE IT COUNT. ]</span>
+          <span className="font-bold">[ LA VIDA ES CORTA. HAZ QUE CUENTE. ]</span>
           <span className="text-zinc-500">|</span>
-          <span className="text-zinc-300">V.1.0 PUBLIC BETA</span>
+          <span className="text-zinc-300">BYD BUCKET LIST</span>
         </div>
 
-        {/* Gigantic Brutalist Headline */}
-        <h1 className="font-black uppercase tracking-tight text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] max-w-5xl mx-auto">
-          DON&apos;T JUST SURVIVE. <br />
+        {/* Gigantic Brutalist Headline en Español explicativo */}
+        <h1 className="font-black uppercase tracking-tight text-white text-3xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.02] max-w-5xl mx-auto">
+          CREA TU LISTA DE <br />
           <span className="relative inline-block mt-2">
-            COLLECT
+            COSAS POR VIVIR
             <span className="mx-2 sm:mx-4 inline-block bg-[#D2FF00] text-black px-3 sm:px-6 py-0.5 rounded-2xl transform -rotate-1 shadow-[0_10px_0_rgba(0,0,0,1)] border-2 border-black">
-              MOMENTS
+              ANTES DE MORIR
             </span>
           </span>
           <br />
           <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
-            BEFORE YOU DIE.
+            Y HAZ QUE CADA DÍA IMPORTE.
           </span>
         </h1>
 
         {/* Subtitle */}
         <p className="mt-8 mx-auto max-w-2xl text-base sm:text-lg md:text-xl text-zinc-400 font-normal leading-relaxed">
-          La plataforma social definitiva para documentar, descubrir y conquistar las cosas que harás antes del último suspiro. Desde una simple tarde de pizza con tu familia hasta atravesar el mundo entero.
+          Tu <strong className="text-zinc-200">Bucket List interactiva y social</strong> para documentar, descubrir y tachar experiencias: desde disfrutar una tarde de pizza con tu familia o piscina con amigos, hasta ver auroras boreales o saltar en paracaídas.
         </p>
 
         {/* CTAs Group */}
@@ -54,7 +54,7 @@ export function HeroSection({ onStartClick, onExploreClick }: HeroSectionProps) 
             onClick={onStartClick}
             className="w-full sm:w-auto group relative inline-flex items-center justify-center gap-3 rounded-2xl bg-[#D2FF00] px-8 py-4 text-base font-black uppercase tracking-wider text-black transition-all hover:bg-[#bbf246] hover:scale-105 hover:shadow-[0_0_40px_rgba(210,255,0,0.6)] active:scale-95 border-2 border-black"
           >
-            <span>Create Free Bucket List</span>
+            <span>Crear Mi Bucket List Gratis</span>
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1.5" />
           </button>
 
@@ -63,7 +63,7 @@ export function HeroSection({ onStartClick, onExploreClick }: HeroSectionProps) 
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#13161f] px-7 py-4 text-base font-bold text-zinc-200 hover:text-white border border-white/15 hover:border-white/30 hover:bg-[#1a1d28] transition-all"
           >
             <Compass className="h-5 w-5 text-purple-400" />
-            <span>Browse Popular Dreams →</span>
+            <span>Explorar Sueños Populares →</span>
           </button>
         </div>
 
@@ -74,22 +74,22 @@ export function HeroSection({ onStartClick, onExploreClick }: HeroSectionProps) 
             <img
               className="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover"
               src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80"
-              alt="User 1"
+              alt="Usuario 1"
             />
             <img
               className="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover"
               src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80"
-              alt="User 2"
+              alt="Usuario 2"
             />
             <img
               className="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover"
               src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&auto=format&fit=crop&q=80"
-              alt="User 3"
+              alt="Usuario 3"
             />
             <img
               className="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover"
               src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=80&auto=format&fit=crop&q=80"
-              alt="User 4"
+              alt="Usuario 4"
             />
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D2FF00] font-black text-[11px] text-black ring-2 ring-black">
               +12k
@@ -111,4 +111,3 @@ export function HeroSection({ onStartClick, onExploreClick }: HeroSectionProps) 
     </section>
   );
 }
-

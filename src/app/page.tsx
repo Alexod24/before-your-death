@@ -1,22 +1,43 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { BentoGrid } from "@/components/BentoGrid";
 import { CategoriesFilter } from "@/components/CategoriesFilter";
 import { CtaDashboard } from "@/components/CtaDashboard";
 import { Footer } from "@/components/Footer";
-import { Category, BucketItem, INITIAL_FEATURED_ITEMS } from "@/data/bucketData";
-import { ArrowUpRight, Check, Sparkles, Trash2, X } from "lucide-react";
+import { Category, BucketItem, INITIAL_FEATURED_ITEMS, UserTask, INITIAL_USER_TASKS } from "@/data/bucketData";
+import { ArrowUpRight, Check, Sparkles, Trash2, X, LayoutDashboard } from "lucide-react";
 import confetti from "canvas-confetti";
 
+const STORAGE_KEY = "byd_user_tasks";
+
 export default function Home() {
+  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<Category>("all");
   const [items, setItems] = useState<BucketItem[]>(INITIAL_FEATURED_ITEMS);
   const [savedItemIds, setSavedItemIds] = useState<string[]>(["item-1"]); // Default 1 saved
   const [dashboardModalOpen, setDashboardModalOpen] = useState(false);
   const [recentAddedGoal, setRecentAddedGoal] = useState<string | null>(null);
+
+  // Sync saved items with tasks count if available
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Pre-populate count or IDs
+          setSavedItemIds(parsed.map((p: UserTask) => p.id));
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   // Filter items by category
   const filteredItems = selectedCategory === "all"
@@ -28,7 +49,31 @@ export default function Home() {
     if (savedItemIds.includes(item.id)) {
       setSavedItemIds(savedItemIds.filter((id) => id !== item.id));
     } else {
-      setSavedItemIds([...savedItemIds, item.id]);
+      const newIds = [...savedItemIds, item.id];
+      setSavedItemIds(newIds);
+
+      // Save to localStorage so it syncs with /dashboard
+      try {
+        const existing = localStorage.getItem(STORAGE_KEY);
+        let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
+        if (!list.some((t) => t.id === item.id)) {
+          const newTask: UserTask = {
+            id: item.id,
+            title: item.title,
+            description: item.description,
+            category: item.category,
+            categoryLabel: item.categoryLabel,
+            completed: false,
+            createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+            priority: "medium",
+          };
+          list = [newTask, ...list];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
       confetti({
         particleCount: 50,
         spread: 60,
@@ -42,9 +87,9 @@ export default function Home() {
   const handleOpenDashboard = (firstGoal?: string) => {
     if (firstGoal) {
       setRecentAddedGoal(firstGoal);
-      // Also add to item collection dynamically
+      const newId = `user-goal-${Date.now()}`;
       const newItem: BucketItem = {
-        id: `user-goal-${Date.now()}`,
+        id: newId,
         title: firstGoal,
         category: "simple",
         categoryLabel: "Mi Deseo Personal",
@@ -56,7 +101,26 @@ export default function Home() {
         description: "Meta personalizada creada al ingresar a la plataforma.",
       };
       setItems([newItem, ...items]);
-      setSavedItemIds([newItem.id, ...savedItemIds]);
+      setSavedItemIds([newId, ...savedItemIds]);
+
+      // Save to localStorage
+      try {
+        const existing = localStorage.getItem(STORAGE_KEY);
+        let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
+        const newTask: UserTask = {
+          id: newId,
+          title: firstGoal,
+          category: "simple",
+          categoryLabel: "Mi Deseo Personal",
+          completed: false,
+          createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+          priority: "high",
+        };
+        list = [newTask, ...list];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error(e);
+      }
     }
     setDashboardModalOpen(true);
   };
@@ -110,13 +174,13 @@ export default function Home() {
       {/* 6. Footer */}
       <Footer />
 
-      {/* Modal simulador de Entrada al Dashboard */}
+      {/* Modal interactivo de Entrada al Dashboard */}
       {dashboardModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-3xl bg-[#12151e] p-6 sm:p-8 border-2 border-[#D2FF00]/40 shadow-[0_0_60px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => setDashboardModalOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10"
+              className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -132,13 +196,13 @@ export default function Home() {
               ¡Tu Lista de Vida está Lista!
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-zinc-400">
-              Has seleccionado <span className="text-[#D2FF00] font-bold">{savedItemIds.length} experiencias</span> para conquistar antes de tu partida.
+              Tienes <span className="text-[#D2FF00] font-bold">{savedItemIds.length} experiencias</span> en tu mazo de vida. Ahora puedes gestionarlas directamente desde tu Dashboard.
             </p>
 
             {recentAddedGoal && (
               <div className="mt-4 p-3.5 rounded-2xl bg-zinc-900 border border-[#D2FF00]/30 text-xs">
                 <span className="text-[10px] font-mono text-[#D2FF00] block uppercase font-bold">
-                  Tu primera meta ingresada:
+                  Tu meta agregada:
                 </span>
                 <span className="text-white font-medium">&ldquo;{recentAddedGoal}&rdquo;</span>
               </div>
@@ -146,20 +210,19 @@ export default function Home() {
 
             <div className="mt-6 space-y-2 max-h-48 overflow-y-auto pr-1">
               <span className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider block">
-                Metas actualmente en tu mazo ({savedItemIds.length}):
+                Metas actualmente en tu lista ({savedItemIds.length}):
               </span>
               {savedItemIds.map((id) => {
                 const it = items.find((i) => i.id === id);
-                if (!it) return null;
                 return (
                   <div
                     key={id}
                     className="flex items-center justify-between p-2.5 rounded-xl bg-black/40 border border-white/5 text-xs text-zinc-300"
                   >
-                    <span className="truncate pr-2">{it.title}</span>
+                    <span className="truncate pr-2">{it?.title || "Meta personalizada"}</span>
                     <button
-                      onClick={() => handleToggleSave(it)}
-                      className="text-zinc-500 hover:text-red-400 p-1"
+                      onClick={() => handleToggleSave(it || { id, title: "", category: "simple", categoryLabel: "", tag: "", tagColor: "volt", participantsCount: 0 })}
+                      className="text-zinc-500 hover:text-red-400 p-1 cursor-pointer"
                       title="Eliminar de lista"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -170,20 +233,18 @@ export default function Home() {
             </div>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={() => {
-                  alert("¡Redirigiendo a /dashboard! En el paso siguiente implementaremos la arquitectura completa del panel.");
-                  setDashboardModalOpen(false);
-                }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D2FF00] py-3.5 px-4 font-black uppercase text-black text-xs sm:text-sm tracking-wider hover:bg-[#bbf246] transition-all border-2 border-black"
+              <Link
+                href="/dashboard"
+                onClick={() => setDashboardModalOpen(false)}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D2FF00] py-3.5 px-4 font-black uppercase text-black text-xs sm:text-sm tracking-wider hover:bg-[#bbf246] transition-all border-2 border-black shadow-[0_0_20px_rgba(210,255,0,0.4)]"
               >
                 <span>Acceder a Mi Dashboard</span>
                 <ArrowUpRight className="w-4 h-4 stroke-[3]" />
-              </button>
+              </Link>
 
               <button
                 onClick={() => setDashboardModalOpen(false)}
-                className="w-full sm:w-auto px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-white bg-zinc-800/80 border border-white/10"
+                className="w-full sm:w-auto px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-white bg-zinc-800/80 border border-white/10 cursor-pointer"
               >
                 Seguir explorando
               </button>
