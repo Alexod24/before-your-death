@@ -152,10 +152,7 @@ export default function Home() {
       <main className="flex-1">
         {/* 2. High-Impact Hero Banner */}
         <HeroSection
-          onStartClick={() => {
-            const el = document.getElementById("the-life-deck");
-            el?.scrollIntoView({ behavior: "smooth" });
-          }}
+          onStartClick={() => router.push("/dashboard")}
           onExploreClick={() => {
             const el = document.getElementById("categories");
             el?.scrollIntoView({ behavior: "smooth" });
