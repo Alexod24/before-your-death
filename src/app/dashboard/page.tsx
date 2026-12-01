@@ -841,7 +841,12 @@ function DashboardContent() {
                 {activeList ? `${activeList.coverEmoji} ${activeList.title}` : "Mis Listas"}
               </span>
               <span
-                className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border ${realtimeStatus === "live"
+                title={
+                  realtimeStatus === "live"
+                    ? "Sincronizado en tiempo real con Supabase"
+                    : "Modo local (sin credenciales de Supabase)"
+                }
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border shrink-0 ${realtimeStatus === "live"
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                     : "bg-amber-500/10 text-amber-300 border-amber-500/30"
                   }`}
@@ -849,12 +854,12 @@ function DashboardContent() {
                 {realtimeStatus === "live" ? (
                   <>
                     <Wifi className="w-2.5 h-2.5" />
-                    <span>En vivo</span>
+                    <span className="hidden sm:inline">En vivo</span>
                   </>
                 ) : (
                   <>
                     <WifiOff className="w-2.5 h-2.5" />
-                    <span>Local</span>
+                    <span className="hidden sm:inline">Local</span>
                   </>
                 )}
               </span>
