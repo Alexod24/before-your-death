@@ -9,6 +9,13 @@ export type Category =
 
 export type Priority = "high" | "medium" | "low";
 
+export interface BucketUser {
+  username: string;
+  displayName: string;
+  password?: string;
+  avatarEmoji: string;
+}
+
 export interface BucketItem {
   id: string;
   title: string;
@@ -31,7 +38,7 @@ export interface BucketItem {
 
 export interface UserTask {
   id: string;
-  listId?: string; // ID de la lista a la que pertenece
+  listId?: string;
   title: string;
   description?: string;
   category: Category;
@@ -40,7 +47,7 @@ export interface UserTask {
   completedAt?: string;
   completedBy?: string;
   createdAt: string;
-  createdBy?: string; // "Alex" | "Geraldine"
+  createdBy?: string;
   targetDate?: string;
   priority: Priority;
   notes?: string;
@@ -55,6 +62,9 @@ export interface BucketList {
   themeColor: "volt" | "purple" | "coral" | "emerald" | "amber";
   createdAt: string;
   authorNames: string[];
+  ownerUsername?: string;
+  memberUsernames?: string[];
+  shareCode?: string;
 }
 
 export const CATEGORIES_LIST = [
@@ -65,41 +75,54 @@ export const CATEGORIES_LIST = [
   { id: "skills", label: "🎬 Cine & Planes Caseros" },
 ] as const;
 
+export const DEFAULT_USERS: BucketUser[] = [
+  { username: "alex", displayName: "Alex", password: "alex", avatarEmoji: "⚡" },
+  { username: "geraldine", displayName: "Geraldine", password: "geraldine", avatarEmoji: "❤️" },
+];
+
 export const DEFAULT_LISTS: BucketList[] = [
   {
-    id: "amor-contra-viento-y-marea",
-    title: "Amor contra viento y marea",
-    description: "Nuestra lista de momentos, citas románticas, locuras y recuerdos que viviremos juntos.",
-    isShared: true,
-    coverEmoji: "❤️✨",
-    themeColor: "coral",
-    createdAt: "Noviembre 2026",
-    authorNames: ["Alex", "Geraldine"],
-  },
-  {
-    id: "aventuras-geraldine-alex",
-    title: "Citas & Travesuras con Geraldine",
-    description: "Planes picantes, escapadas nocturnas y antojos que queremos cumplir.",
-    isShared: true,
-    coverEmoji: "🔥💋",
-    themeColor: "purple",
-    createdAt: "Noviembre 2026",
-    authorNames: ["Alex", "Geraldine"],
-  },
-  {
-    id: "mi-lista-personal",
-    title: "Mi Lista Personal",
-    description: "Metas y sueños individuales de crecimiento personal.",
+    id: "mi-lista-alex",
+    title: "Mi Bucket Personal (Alex)",
+    description: "Metas y sueños individuales de Alex antes de morir.",
     isShared: false,
     coverEmoji: "⚡",
     themeColor: "volt",
     createdAt: "Noviembre 2026",
     authorNames: ["Alex"],
+    ownerUsername: "alex",
+    memberUsernames: ["alex"],
+    shareCode: "ALEX-01",
+  },
+  {
+    id: "mi-lista-geraldine",
+    title: "Mi Bucket Personal (Geraldine)",
+    description: "Metas, gustos y sueños individuales de Geraldine.",
+    isShared: false,
+    coverEmoji: "🌸",
+    themeColor: "purple",
+    createdAt: "Noviembre 2026",
+    authorNames: ["Geraldine"],
+    ownerUsername: "geraldine",
+    memberUsernames: ["geraldine"],
+    shareCode: "GERA-01",
+  },
+  {
+    id: "amor-contra-viento-y-marea",
+    title: "Amor contra viento y marea",
+    description: "Nuestra lista vinculada de momentos, citas románticas y locuras juntos.",
+    isShared: true,
+    coverEmoji: "❤️✨",
+    themeColor: "coral",
+    createdAt: "Noviembre 2026",
+    authorNames: ["Alex", "Geraldine"],
+    ownerUsername: "alex",
+    memberUsernames: ["alex", "geraldine"],
+    shareCode: "AMOR-2026",
   },
 ];
 
 export const INITIAL_USER_TASKS: UserTask[] = [
-  // --- Metas para "Amor contra viento y marea" (Enfocado en Alex & Geraldine) ---
   {
     id: "couple-ramen",
     listId: "amor-contra-viento-y-marea",
@@ -109,11 +132,10 @@ export const INITIAL_USER_TASKS: UserTask[] = [
     categoryLabel: "Comida & Salidas",
     completed: true,
     completedAt: "15 de Noviembre",
-    completedBy: "Ambos",
+    completedBy: "Geraldine",
     createdAt: "10 de Noviembre, 2026",
     createdBy: "Geraldine",
     priority: "high",
-    notes: "Hacía frío y el caldo estaba buenísimo, nos terminamos todo.",
   },
   {
     id: "couple-cine",
@@ -142,98 +164,28 @@ export const INITIAL_USER_TASKS: UserTask[] = [
     priority: "high",
   },
   {
-    id: "couple-playa",
-    listId: "amor-contra-viento-y-marea",
-    title: "Cenar pizza artesanal en la playa viendo el atardecer con velitas",
-    description: "Llevar una manta, nuestra música favorita y hablar durante horas sin mirar el celular.",
-    category: "couple",
-    categoryLabel: "Citas & Intimidad",
-    completed: true,
-    completedAt: "22 de Noviembre",
-    completedBy: "Ambos",
-    createdAt: "10 de Noviembre, 2026",
-    createdBy: "Alex",
-    priority: "high",
-    notes: "Una de nuestras mejores noches viendo el cielo ponerse rosado.",
-  },
-  {
-    id: "couple-pijamada",
-    listId: "amor-contra-viento-y-marea",
-    title: "Maratón de películas en la cama con snacks y cero ropa",
-    description: "Quedarnos todo el domingo abrazados sin levantarnos para nada del cuarto.",
-    category: "couple",
-    categoryLabel: "Citas & Intimidad",
-    completed: false,
-    createdAt: "16 de Noviembre, 2026",
-    createdBy: "Geraldine",
-    targetDate: "Domingo de flojera",
-    priority: "medium",
-  },
-  {
-    id: "couple-viaje",
-    listId: "amor-contra-viento-y-marea",
-    title: "Viajar juntos a la playa o a la nieve y quedarnos en una cabaña privada",
-    description: "Dormir escuchando el sonido de la naturaleza y despertar con café en la cama.",
-    category: "travel",
-    categoryLabel: "Escapadas & Viajes",
-    completed: false,
-    createdAt: "18 de Noviembre, 2026",
-    createdBy: "Geraldine",
-    targetDate: "Vacaciones 2027",
-    priority: "high",
-  },
-  {
-    id: "couple-cocinar",
-    listId: "amor-contra-viento-y-marea",
-    title: "Cocinar juntos pasta fresca escuchando música y tomando vino",
-    description: "Amasar la harina juntos y probar la salsa mientras bailamos en la cocina.",
-    category: "simple",
-    categoryLabel: "Comida & Salidas",
-    completed: true,
-    completedAt: "26 de Noviembre",
-    completedBy: "Ambos",
-    createdAt: "14 de Noviembre, 2026",
-    createdBy: "Geraldine",
-    priority: "medium",
-  },
-
-  // --- Lista Adicional: Citas & Travesuras ---
-  {
-    id: "trav-1",
-    listId: "aventuras-geraldine-alex",
-    title: "Hacer el amor en el carro en un mirador con la ciudad de fondo",
-    description: "Un clásico infaltable con las luces de la ciudad brillando abajo.",
-    category: "couple",
-    categoryLabel: "Citas & Intimidad",
-    completed: false,
-    createdAt: "19 de Noviembre, 2026",
-    createdBy: "Alex",
-    priority: "high",
-  },
-  {
-    id: "trav-2",
-    listId: "aventuras-geraldine-alex",
-    title: "Comer postre o helado a medianoche en pijama dentro del auto",
-    description: "Ir al autoservicio a la 1 AM por antojos dulces.",
-    category: "simple",
-    categoryLabel: "Comida & Salidas",
-    completed: false,
-    createdAt: "20 de Noviembre, 2026",
-    createdBy: "Geraldine",
-    priority: "medium",
-  },
-
-  // --- Lista personal ---
-  {
-    id: "pers-1",
-    listId: "mi-lista-personal",
-    title: "Correr mis primeros 21K sin parar a caminar",
+    id: "alex-21k",
+    listId: "mi-lista-alex",
+    title: "Correr mis primeros 21K oficiales sin parar a caminar",
     description: "Completar la media maratón.",
     category: "skills",
     categoryLabel: "Proyectos & Retos",
     completed: false,
     createdAt: "01 de Noviembre, 2026",
     createdBy: "Alex",
+    priority: "medium",
+    targetDate: "Octubre 2027",
+  },
+  {
+    id: "gera-spa",
+    listId: "mi-lista-geraldine",
+    title: "Hacer un viaje de spa y relajación total un fin de semana",
+    description: "Desconectarme de todo y consentirme.",
+    category: "simple",
+    categoryLabel: "Comida & Salidas",
+    completed: false,
+    createdAt: "05 de Noviembre, 2026",
+    createdBy: "Geraldine",
     priority: "medium",
   },
 ];

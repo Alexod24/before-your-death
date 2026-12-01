@@ -10,10 +10,12 @@ import { CategoriesFilter } from "@/components/CategoriesFilter";
 import { CtaDashboard } from "@/components/CtaDashboard";
 import { Footer } from "@/components/Footer";
 import { Category, BucketItem, INITIAL_FEATURED_ITEMS, UserTask, INITIAL_USER_TASKS } from "@/data/bucketData";
-import { ArrowUpRight, Check, Sparkles, Trash2, X, LayoutDashboard } from "lucide-react";
+import { ArrowUpRight, Trash2, X } from "lucide-react";
 import confetti from "canvas-confetti";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import { createBucketTaskInDb } from "@/services/bucketService";
 
-const STORAGE_KEY = "byd_user_tasks";
+const STORAGE_KEY = "byd_tasks_v3_geraldine";
 
 export default function Home() {
   const router = useRouter();
@@ -52,26 +54,33 @@ export default function Home() {
       const newIds = [...savedItemIds, item.id];
       setSavedItemIds(newIds);
 
-      // Save to localStorage so it syncs with /dashboard
-      try {
-        const existing = localStorage.getItem(STORAGE_KEY);
-        let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
-        if (!list.some((t) => t.id === item.id)) {
-          const newTask: UserTask = {
-            id: item.id,
-            title: item.title,
-            description: item.description,
-            category: item.category,
-            categoryLabel: item.categoryLabel,
-            completed: false,
-            createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
-            priority: "medium",
-          };
-          list = [newTask, ...list];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      // Save to Supabase or localStorage so it syncs with /dashboard
+      const newTask: UserTask = {
+        id: item.id,
+        listId: "amor-contra-viento-y-marea",
+        title: item.title,
+        description: item.description,
+        category: item.category,
+        categoryLabel: item.categoryLabel,
+        completed: false,
+        createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+        createdBy: "Alex",
+        priority: "medium",
+      };
+
+      if (isSupabaseConfigured) {
+        createBucketTaskInDb(newTask).catch((err) => console.error(err));
+      } else {
+        try {
+          const existing = localStorage.getItem(STORAGE_KEY);
+          let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
+          if (!list.some((t) => t.id === item.id)) {
+            list = [newTask, ...list];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          }
+        } catch (err) {
+          console.error(err);
         }
-      } catch (err) {
-        console.error(err);
       }
 
       confetti({
@@ -103,23 +112,30 @@ export default function Home() {
       setItems([newItem, ...items]);
       setSavedItemIds([newId, ...savedItemIds]);
 
-      // Save to localStorage
-      try {
-        const existing = localStorage.getItem(STORAGE_KEY);
-        let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
-        const newTask: UserTask = {
-          id: newId,
-          title: firstGoal,
-          category: "simple",
-          categoryLabel: "Mi Deseo Personal",
-          completed: false,
-          createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
-          priority: "high",
-        };
-        list = [newTask, ...list];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch (e) {
-        console.error(e);
+      // Save to Supabase or localStorage
+      const newTask: UserTask = {
+        id: newId,
+        listId: "amor-contra-viento-y-marea",
+        title: firstGoal,
+        category: "simple",
+        categoryLabel: "Mi Deseo Personal",
+        completed: false,
+        createdAt: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+        createdBy: "Alex",
+        priority: "high",
+      };
+
+      if (isSupabaseConfigured) {
+        createBucketTaskInDb(newTask).catch((err) => console.error(err));
+      } else {
+        try {
+          const existing = localStorage.getItem(STORAGE_KEY);
+          let list: UserTask[] = existing ? JSON.parse(existing) : INITIAL_USER_TASKS;
+          list = [newTask, ...list];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          console.error(e);
+        }
       }
     }
     setDashboardModalOpen(true);
