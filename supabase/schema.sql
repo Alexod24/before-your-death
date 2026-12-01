@@ -86,6 +86,10 @@ drop policy if exists "Acceso publico actualizacion bucket_lists" on public.buck
 create policy "Acceso publico actualizacion bucket_lists"
   on public.bucket_lists for update using (true);
 
+drop policy if exists "Acceso publico eliminacion bucket_lists" on public.bucket_lists;
+create policy "Acceso publico eliminacion bucket_lists"
+  on public.bucket_lists for delete using (true);
+
 -- Políticas para bucket_tasks
 drop policy if exists "Acceso publico lectura bucket_tasks" on public.bucket_tasks;
 create policy "Acceso publico lectura bucket_tasks"
@@ -127,6 +131,9 @@ values
   ('alex', 'Alex', 'alex', '⚡'),
   ('geraldine', 'Geraldine', 'geraldine', '❤️')
 on conflict (username) do nothing;
+
+-- Limpiar listas antiguas de prueba si existían
+delete from public.bucket_lists where id in ('aventuras-geraldine-alex', 'mi-lista-personal');
 
 -- 7. Buckets personales + Lista compartida vinculada
 insert into public.bucket_lists (id, title, description, is_shared, cover_emoji, theme_color, author_names, owner_username, member_usernames, share_code)

@@ -233,6 +233,12 @@ export async function createBucketListInDb(list: BucketList): Promise<BucketList
   return mapRowToList(data as DbBucketListRow);
 }
 
+export async function deleteBucketListInDb(listId: string): Promise<void> {
+  if (!supabase) throw new Error("Supabase no configurado");
+  const { error } = await supabase.from("bucket_lists").delete().eq("id", listId);
+  if (error) throw error;
+}
+
 export async function linkUserToListInDb(
   listId: string,
   targetUsernameInput: string

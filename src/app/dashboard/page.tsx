@@ -38,6 +38,7 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
   createBucketListInDb,
   createBucketTaskInDb,
+  deleteBucketListInDb,
   deleteBucketTaskInDb,
   fetchBucketTasksForLists,
   fetchUserBucketLists,
@@ -108,6 +109,7 @@ function DashboardContent() {
 
   // Confirmar eliminación
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
+  const [deletingListId, setDeletingListId] = useState<string | null>(null);
 
   // Nueva tarea
   const [newTitle, setNewTitle] = useState("");
@@ -451,6 +453,27 @@ function DashboardContent() {
       } catch (err) {
         console.error(err);
         setSyncError("No se pudo eliminar en Supabase.");
+      }
+    }
+  };
+
+  const confirmDeleteList = async () => {
+    if (!deletingListId) return;
+    const targetId = deletingListId;
+    const remainingLists = lists.filter((l) => l.id !== targetId);
+    persistLocalLists(remainingLists);
+    persistLocalTasks(tasks.filter((t) => t.listId !== targetId));
+    setDeletingListId(null);
+    if (activeListId === targetId && remainingLists.length > 0) {
+      setActiveListId(remainingLists[0].id);
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        await deleteBucketListInDb(targetId);
+      } catch (err) {
+        console.error(err);
+        setSyncError("No se pudo eliminar la lista en Supabase.");
       }
     }
   };
@@ -959,9 +982,21 @@ function DashboardContent() {
                 </p>
               </div>
 
-              <div className="text-right">
-                <span className="text-2xl font-black text-[#D2FF00]">{progressPercent}%</span>
-                <span className="text-[10px] font-mono text-zinc-500 block uppercase">Logrado</span>
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <span className="text-2xl font-black text-[#D2FF00]">{progressPercent}%</span>
+                  <span className="text-[10px] font-mono text-zinc-500 block uppercase">Logrado</span>
+                </div>
+                {lists.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setDeletingListId(activeList.id)}
+                    className="p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    title="Eliminar esta lista"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1201,7 +1236,38 @@ function DashboardContent() {
               </div>
             )}
 
-            {/* MODAL 3: VINCULAR 2 USUARIOS PARA COMPARTIR LISTA */}
+            {/* MODAL 2B: CONFIRMAR BORRADO DE LISTA */}
+      {deletingListId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="relative w-full max-w-xs rounded-2xl bg-[#141622] p-5 border border-red-500/30 shadow-2xl text-center">
+            <div className="flex justify-center mb-3 text-red-400">
+              <Trash2 className="w-8 h-8" />
+            </div>
+
+            <h3 className="text-sm font-bold text-white mb-1">¿Eliminar esta lista?</h3>
+            <p className="text-xs text-zinc-400 mb-4">
+              Se eliminarán también todas las metas dentro de esta lista.
+            </p>
+
+            <div className="flex gap-2">
+              <button
+                onClick={confirmDeleteList}
+                className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase transition-colors cursor-pointer"
+              >
+                Sí, Eliminar
+              </button>
+              <button
+                onClick={() => setDeletingListId(null)}
+                className="flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold cursor-pointer"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: VINCULAR 2 USUARIOS PARA COMPARTIR LISTA */}
             {isLinkModalOpen && activeList && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
                 <div className="relative w-full max-w-md rounded-2xl bg-[#141622] p-5 sm:p-6 border border-white/15 shadow-2xl space-y-5">
