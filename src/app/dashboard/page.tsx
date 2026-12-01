@@ -716,15 +716,15 @@ function DashboardContent() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-      className={`group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-colors ${task.completed
+      className={`group flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-2xl border transition-colors ${task.completed
           ? "bg-[#0c0d14] border-white/5 opacity-70"
           : "bg-[#13151f] border-white/5 hover:border-white/15"
         }`}
     >
-      <div className="flex items-center gap-3 flex-1 min-w-0">
+      <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
         <button
           onClick={() => handleToggleTask(task.id)}
-          className={`flex-shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${task.completed
+          className={`mt-0.5 sm:mt-0 flex-shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${task.completed
               ? "bg-[#D2FF00] border-[#D2FF00] text-black"
               : "border-zinc-600 hover:border-[#D2FF00]"
             }`}
@@ -732,15 +732,15 @@ function DashboardContent() {
           <Check className={`w-3.5 h-3.5 stroke-[3] ${task.completed ? "opacity-100" : "opacity-0"}`} />
         </button>
 
-        <div className="flex-1 min-w-0">
-          <p className={`text-xs sm:text-sm font-medium truncate ${task.completed ? "line-through text-zinc-500" : "text-zinc-200"
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <p className={`text-sm font-medium leading-snug break-words ${task.completed ? "line-through text-zinc-500" : "text-zinc-100"
             }`}>
             {task.title}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[10px] text-zinc-500 font-mono">
+          <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
             {task.createdBy && (
-              <span className={`px-1.5 py-0.2 rounded ${task.createdBy.toLowerCase() === "geraldine"
+              <span className={`px-1.5 py-0.5 rounded-md ${task.createdBy.toLowerCase() === "geraldine"
                   ? "bg-red-500/20 text-red-300"
                   : "bg-lime-500/20 text-lime-300"
                 }`}>
@@ -748,24 +748,20 @@ function DashboardContent() {
               </span>
             )}
             {task.completed && task.completedAt && (
-              <>
-                <span>•</span>
-                <span className="text-emerald-400">
-                  Hecho {task.completedAt}{task.completedBy ? ` por ${task.completedBy}` : ""}
-                </span>
-              </>
+              <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400">
+                Hecho {task.completedAt}{task.completedBy ? ` · ${task.completedBy}` : ""}
+              </span>
             )}
             {task.targetDate && !task.completed && (
-              <>
-                <span>•</span>
-                <span className="text-amber-400">{task.targetDate}</span>
-              </>
+              <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300">
+                {task.targetDate}
+              </span>
             )}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 sm:opacity-40 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 sm:opacity-40 group-hover:opacity-100 transition-opacity">
         <button
           onClick={() => openEditModal(task)}
           className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
@@ -822,23 +818,27 @@ function DashboardContent() {
 
       {/* 1. Header Minimalista */}
       <header className="sticky top-0 z-40 w-full border-b border-white/5 bg-[#090a0f]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
 
           {/* Logo & Volver */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 p-1.5 sm:p-0 text-xs text-zinc-400 hover:text-white transition-colors shrink-0"
+              title="Volver al inicio"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline font-mono">Inicio</span>
             </Link>
 
-            <span className="text-zinc-600 hidden sm:inline">/</span>
+            <span className="text-zinc-700 hidden sm:inline">/</span>
 
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-bold text-white text-sm sm:text-base tracking-tight truncate max-w-[140px] sm:max-w-none">
-                {activeList ? `${activeList.coverEmoji} ${activeList.title}` : "Mis Listas"}
+              <span className="font-bold text-white text-sm sm:text-base tracking-tight truncate">
+                <span className="sm:hidden">{activeList ? `${activeList.coverEmoji} BYD` : "BYD"}</span>
+                <span className="hidden sm:inline">
+                  {activeList ? `${activeList.coverEmoji} ${activeList.title}` : "Mis Listas"}
+                </span>
               </span>
               <span
                 title={
@@ -866,8 +866,8 @@ function DashboardContent() {
             </div>
           </div>
 
-          {/* Usuario Logueado + Vincular + Añadir */}
-          <div className="flex items-center gap-2">
+          {/* Usuario Logueado + Vincular + Añadir (desktop) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Perfil / Cambiar contraseña */}
             <button
               onClick={() => {
@@ -878,7 +878,7 @@ function DashboardContent() {
               title="Cuenta y contraseña"
             >
               <span>{currentUser.avatarEmoji}</span>
-              <span className="hidden xs:inline">{currentUser.displayName}</span>
+              <span>{currentUser.displayName}</span>
             </button>
 
             {/* Vincular 2 usuarios */}
@@ -887,16 +887,17 @@ function DashboardContent() {
                 setLinkFeedback(null);
                 setIsLinkModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              title="Vincular pareja o compartir"
             >
               <Link2 className="w-3.5 h-3.5 text-[#FF5A5F]" />
               <span className="hidden sm:inline">Vincular</span>
             </button>
 
-            {/* Agregar Meta */}
+            {/* Agregar Meta (solo desktop, en móvil ya está el input rápido debajo) */}
             <button
               onClick={() => setIsNewTaskModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#D2FF00] px-3 py-1.5 text-xs font-black uppercase text-black hover:bg-[#bbf246] transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 rounded-xl bg-[#D2FF00] px-3 py-1.5 text-xs font-black uppercase text-black hover:bg-[#bbf246] transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span>Añadir</span>
@@ -965,38 +966,38 @@ function DashboardContent() {
 
         {/* Tarjeta de Progreso */}
         {activeList && (
-          <div className="rounded-2xl bg-gradient-to-r from-[#171320] via-[#141622] to-[#12141d] p-5 border border-white/10 space-y-3 shadow-xl">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase mb-1">
+          <div className="rounded-2xl bg-gradient-to-r from-[#171320] via-[#141622] to-[#12141d] p-4 sm:p-5 border border-white/10 space-y-3 shadow-xl">
+            <div className="flex items-start sm:items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-mono uppercase mb-1.5">
                   {activeList.isShared ? (
-                    <span className="text-red-400 flex items-center gap-1">
-                      <Heart className="w-3.5 h-3.5 fill-current" />
-                      <span>Vinculada: {activeList.authorNames.join(" & ")}</span>
+                    <span className="text-red-400 inline-flex items-center gap-1.5">
+                      <Heart className="w-3 h-3 fill-current shrink-0" />
+                      <span className="truncate">Vinculada: {activeList.authorNames.join(" & ")}</span>
                     </span>
                   ) : (
-                    <span className="text-[#D2FF00]">Bucket Personal de {currentUser.displayName}</span>
+                    <span className="text-[#D2FF00]">Bucket Personal · {currentUser.displayName}</span>
                   )}
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                  <span>{activeList.coverEmoji}</span>
+                <h2 className="text-base sm:text-xl font-bold text-white leading-snug">
+                  <span className="mr-1.5">{activeList.coverEmoji}</span>
                   <span>{activeList.title}</span>
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-1">
                   {completedCount} de {totalCount} metas cumplidas
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 shrink-0">
                 <div className="text-right">
-                  <span className="text-2xl font-black text-[#D2FF00]">{progressPercent}%</span>
+                  <span className="text-xl sm:text-2xl font-black text-[#D2FF00]">{progressPercent}%</span>
                   <span className="text-[10px] font-mono text-zinc-500 block uppercase">Logrado</span>
                 </div>
                 {lists.length > 1 && (
                   <button
                     type="button"
                     onClick={() => setDeletingListId(activeList.id)}
-                    className="p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="p-1.5 sm:p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                     title="Eliminar esta lista"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1020,52 +1021,52 @@ function DashboardContent() {
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder={`Agregar algo a "${activeList?.title || "tu lista"}"...`}
-            className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none"
+            placeholder="Escribe una nueva meta o plan..."
+            className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none min-w-0"
           />
           <button
             type="submit"
-            className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D2FF00] text-black font-black text-xs uppercase tracking-wider hover:bg-[#bbf246] transition-all cursor-pointer"
+            className="flex-shrink-0 inline-flex items-center gap-1 px-3.5 sm:px-4 py-2 rounded-xl bg-[#D2FF00] text-black font-black text-xs uppercase tracking-wider hover:bg-[#bbf246] transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Agregar</span>
           </button>
         </form>
 
-        {/* Pestañas de Filtro Rápidas */}
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-1 bg-[#13151f] p-1 rounded-xl border border-white/5">
+        {/* Pestañas de Filtro Rápidas (Apiladas limpiamente en móvil) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-[#13151f] p-1 rounded-xl border border-white/5 w-full sm:w-auto">
             <button
               onClick={() => setFilterTab("all")}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${filterTab === "all" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg font-medium whitespace-nowrap text-center transition-colors cursor-pointer ${filterTab === "all" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
                 }`}
             >
               Todas ({totalCount})
             </button>
             <button
               onClick={() => setFilterTab("pending")}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${filterTab === "pending" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg font-medium whitespace-nowrap text-center transition-colors cursor-pointer ${filterTab === "pending" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
                 }`}
             >
               Por hacer ({pendingCount})
             </button>
             <button
               onClick={() => setFilterTab("completed")}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${filterTab === "completed" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg font-medium whitespace-nowrap text-center transition-colors cursor-pointer ${filterTab === "completed" ? "bg-white/10 text-white font-bold" : "text-zinc-400 hover:text-white"
                 }`}
             >
-              Cumplidas ({completedCount})
+              Hechas ({completedCount})
             </button>
           </div>
 
-          <div className="relative w-36 sm:w-48">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
+          <div className="relative w-full sm:w-48">
+            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar..."
-              className="w-full bg-[#13151f] border border-white/5 rounded-xl pl-8 pr-2 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20"
+              placeholder="Buscar meta..."
+              className="w-full bg-[#13151f] border border-white/5 rounded-xl pl-8 pr-3 py-2 sm:py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20"
             />
           </div>
         </div>
